@@ -38,6 +38,13 @@ import { expect } from 'hein';
 expect(1).to.equal(1);
 ```
 
+Pass an optional message to `expect` to prefix assertion failures anywhere in the chain.
+It also applies to asynchronous assertions and preserves messages passed to individual assertions.
+
+```typescript
+expect(2, 'row count').to.equal(3); // row count: Expected 2 to equal 3
+```
+
 #### Chainable properties
 
 ##### Language chains
