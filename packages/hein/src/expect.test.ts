@@ -1,6 +1,49 @@
+import { AssertionError } from 'hein-assertion-utils';
+import { rejects } from './assert';
 import { expect } from './expect';
 
 describe('expect', () => {
+    describe('message', () => {
+        it('should add context and keep the comparison details', () => {
+            expect(() => expect(2, 'row count').to.equal(3)).to.throw(
+                (error) =>
+                    error instanceof AssertionError &&
+                    error.message === 'row count: Expected 2 to equal 3' &&
+                    error.stack?.includes(error.message) &&
+                    error.actual === 2 &&
+                    error.expected === 3
+            );
+        });
+
+        it('should keep the message across chained assertions', () => {
+            expect(() => expect([1, 2], 'scores').every.to.be.a.number().and.be.above(1)).to.throw(
+                /^scores: Expected 1 to be greater than 1$/
+            );
+        });
+
+        it('should preserve a message supplied to an individual assertion', () => {
+            expect(() => expect([1], 'results').length.to.eq(2, 'wrong length')).to.throw(/^results: wrong length$/);
+        });
+
+        it('should not treat the message as an optional argument', () => {
+            expect({ id: 1 }, 'user').to.have.property('id');
+            expect(() => expect(100, 'estimate').to.be.in.ballpark(10, 0.2)).to.throw(/^estimate: Expected /);
+        });
+
+        it('should leave errors from the tested code unchanged', () => {
+            const user = {
+                get id(): number {
+                    throw new Error('unavailable');
+                }
+            };
+            expect(() => expect(user, 'user').to.have.property('id', 1)).to.throw(/^unavailable$/);
+        });
+
+        it('should add context to rejected assertions', async () => {
+            await rejects(expect(Promise.resolve(), 'request').to.reject(), /^request: Expected Promise to reject$/);
+        });
+    });
+
     describe('size', () => {
         it('should not throw if length is above', () => {
             expect([1, 2]).length.to.be.above(1);

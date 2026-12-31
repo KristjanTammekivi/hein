@@ -1,3 +1,4 @@
+import { AssertionError } from 'hein-assertion-utils';
 import { mixins, State, use } from './mixins';
 import { registerMethod, registerProperty } from './utils/chain';
 import { getSize } from './utils/get-size';
@@ -40,9 +41,9 @@ use({
     an: { type: 'property', value: () => null },
     and: {
         type: 'property',
-        value: ({ value, every, ...rest }) => {
+        value: ({ value, every, message, ...rest }) => {
             const values = mapValues(rest, () => {}) as any;
-            return { value, every, ...values };
+            return { value, every, message, ...values };
         }
     },
     have: { type: 'property', value: () => null },
@@ -56,6 +57,27 @@ use({
     every: { type: 'property', value: (state) => ({ ...state, every: true }) }
 });
 
+const withMessage = (assertion: (...args: any[]) => any, message: string) => {
+    const rethrow = (error: unknown): never => {
+        if (error instanceof AssertionError) {
+            // AssertionError captures its stack before we add the context.
+            const original = error.toString();
+            error.message = `${ message }: ${ error.message }`;
+            error.stack = error.stack?.replace(original, () => error.toString());
+        }
+        throw error;
+    };
+
+    return (...args: any[]) => {
+        try {
+            const result = assertion(...args);
+            return result instanceof Promise ? result.catch(rethrow) : result;
+        } catch (error) {
+            return rethrow(error);
+        }
+    };
+};
+
 export const expectChain = <T>(state: State<T>) => {
     const chain = {} as any;
     for (const [key, v] of Object.entries(mixins)) {
@@ -66,7 +88,7 @@ export const expectChain = <T>(state: State<T>) => {
                 return expectChain({ ...state, ...newState });
             });
         } else if (definition.type === 'method') {
-            registerMethod(chain, key, (...args: any[]) => {
+            const assertion = (...args: any[]) => {
                 if (state.getProperty) {
                     definition.value({ value: state.getProperty(state.value), inverted: state.inverted })(...args);
                 } else if (state.every) {
@@ -80,14 +102,15 @@ export const expectChain = <T>(state: State<T>) => {
                     }
                 }
                 return expectChain(state);
-            });
+            };
+            registerMethod(chain, key, state.message ? withMessage(assertion, state.message) : assertion);
         }
     }
     return chain;
 };
 
-export const expect = (<T>(actual: T) => {
-    return expectChain({ value: actual });
+export const expect = (<T>(actual: T, message?: string) => {
+    return expectChain({ value: actual, message });
 }) as Expect;
 
 expect.fail = fail;

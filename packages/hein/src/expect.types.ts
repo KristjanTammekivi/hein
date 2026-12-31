@@ -62,19 +62,19 @@ type AllExpects<T> = ArrayExpect<T> &
     ValueExpect<T>;
 
 export interface Expect {
-    <T extends Loose>(actual: T): AllExpects<T>;
-    <T extends ThrowsCallback>(actual: T): FunctionExpect<T>;
-    <T extends Promise<any>>(actual: T): PromiseExpect<T>;
-    <T extends any[]>(actual: T): ArrayExpect<T>;
-    <T extends Date>(actual: T): DateExpect<T>;
-    <T extends Map<any, any>>(actual: T): MapExpect<T>;
-    <T extends Record<string, any>>(actual: T): ObjectExpect<T>;
-    <T extends number>(actual: T): NumberExpect;
-    <T extends bigint>(actual: T): BigIntExpect;
-    <T extends boolean>(actual: T): BooleanExpect;
-    <T extends string>(actual: T): StringExpect;
-    <T extends symbol>(actual: T): SymbolExpect<T>;
-    <T>(actual: T): ValueExpect<T>;
+    <T extends Loose>(actual: T, message?: string): AllExpects<T>;
+    <T extends ThrowsCallback>(actual: T, message?: string): FunctionExpect<T>;
+    <T extends Promise<any>>(actual: T, message?: string): PromiseExpect<T>;
+    <T extends any[]>(actual: T, message?: string): ArrayExpect<T>;
+    <T extends Date>(actual: T, message?: string): DateExpect<T>;
+    <T extends Map<any, any>>(actual: T, message?: string): MapExpect<T>;
+    <T extends Record<string, any>>(actual: T, message?: string): ObjectExpect<T>;
+    <T extends number>(actual: T, message?: string): NumberExpect;
+    <T extends bigint>(actual: T, message?: string): BigIntExpect;
+    <T extends boolean>(actual: T, message?: string): BooleanExpect;
+    <T extends string>(actual: T, message?: string): StringExpect;
+    <T extends symbol>(actual: T, message?: string): SymbolExpect<T>;
+    <T>(actual: T, message?: string): ValueExpect<T>;
     fail: typeof fail;
 }
 

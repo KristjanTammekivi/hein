@@ -1,4 +1,5 @@
 export interface State<T> {
+    message?: string;
     inverted?: boolean;
     value?: T;
     getProperty?: (value: T) => any;
